@@ -2,3 +2,4 @@ data/raw/
 *.gz
 __pycache__/
 .ipynb_checkpoints/
+data/
