@@ -1,0 +1,15 @@
+name: vep-ml
+channels:
+  - conda-forge
+dependencies:
+  - pandas
+  - scikit-learn
+  - shap
+  - matplotlib
+  - seaborn
+  - jupyter
+  - xgboost
+  - requests
+  - python=3.11
+  - numpy
+prefix: /home/oumaima/miniforge3/envs/vep-ml
