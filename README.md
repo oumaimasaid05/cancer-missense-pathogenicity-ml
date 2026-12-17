@@ -169,6 +169,14 @@ Ensemble models gave no advantage over logistic regression (0.972 for random
 forest, 0.968 for XGBoost), which suggests the signal in these features is
 close to linear at this dataset size.
 
+**Circularity favours the published predictors.** Several of the benchmark
+tools were trained on ClinVar-derived variant sets, so an unknown share of the
+variants used here to evaluate them may have appeared in their training data.
+The models trained in this project never saw their own test variants, because
+gene-wise cross-validation holds out entire genes. The comparison is therefore
+conservative with respect to the models trained here, and the published
+predictors' scores on this dataset should be read as an upper bound.
+
 ## Limitations
 
 - **The benchmark is easier than the clinical problem.** Restricting to
@@ -178,6 +186,9 @@ close to linear at this dataset size.
 - **86% of the dataset already qualifies as rare**, so the rare-variant
   subset is not a sharply distinct population. The frequency-only degradation
   is the more convincing evidence of frequency acting as a shortcut.
+- **Benchmark predictors may have seen these variants in training.** Their
+  reported performance here is likely optimistic; the models trained in this
+  project are evaluated strictly out-of-fold.
 - **The benchmark comparison is confounded by allele frequency.** Because the benign class is enriched for common variants, any
   predictor using frequency is advantaged on this dataset in a way it
   would not be on genuine VUS.
