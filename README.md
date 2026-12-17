@@ -266,6 +266,14 @@ Allele frequency was the **only** feature pushing towards pathogenic (+1.14).
 Everything else pushed the other way: phastCons 0 (−1.31), phyloP mammalian
 1.844 (−0.72), PolyPhen 0.038 (−0.48), SIFT4G 0.32 (−0.43), SIFT 0.25 (−0.25).
 
+ClinVar lists this variant (rs876661091) as likely pathogenic for hereditary
+diffuse gastric adenocarcinoma. It has a history of conflicting submitter
+interpretations and was reclassified during the ClinGen CDH1 Variant Curation
+Expert Panel's systematic review, which applied CDH1-specific ACMG/AMP criteria.
+Its classification therefore rests on clinical and segregation evidence rather
+than computational prediction — which is precisely why every in-silico feature
+available to this model pointed the other way.
+
 This is not specific to the model built here. SIFT and PolyPhen-2 both call this
 variant tolerated, so any conservation- and alignment-based method would fail on
 it. Some pathogenic missense variants act through mechanisms that
