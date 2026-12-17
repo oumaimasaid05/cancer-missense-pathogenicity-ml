@@ -1,0 +1,7 @@
+experiment,n,roc_auc,pr_auc
+A: all features,2519,0.97,0.979
+A: without frequency,2519,0.926,0.954
+A: frequency only,2519,0.85,0.861
+B: all features (rare only),2172,0.954,0.98
+B: without frequency (rare only),2172,0.925,0.97
+B: frequency only (rare only),2172,0.757,0.862
