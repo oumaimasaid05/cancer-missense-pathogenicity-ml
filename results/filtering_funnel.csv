@@ -1,0 +1,9 @@
+step,rows_remaining,rows_removed,kept
+0. All rows in ClinVar,9364263,,
+1. GRCh38 only,4648340,"4,715,923",49.6%
+2. Single nucleotide variants,4295841,"352,499",92.4%
+3. In the 22-gene panel,142162,"4,153,679",3.3%
+4. Review status >= 2 stars,58038,"84,124",40.8%
+5. Pathogenic or benign (no VUS),31597,"26,441",54.4%
+6. True missense change,2519,"29,078",8.0%
+7. Deduplicated by VariationID,2519,0,100.0%
