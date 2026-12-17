@@ -177,6 +177,103 @@ gene-wise cross-validation holds out entire genes. The comparison is therefore
 conservative with respect to the models trained here, and the published
 predictors' scores on this dataset should be read as an upper bound.
 
+## Interpretation
+
+Models in this section are fitted on the full dataset. These results describe
+what the model learned; all generalisation estimates come from the gene-wise
+cross-validation above.
+
+### What drives the predictions
+
+Logistic regression coefficients (standardised features) and SHAP values for
+XGBoost agree on the ordering: population frequency first, then alignment-based
+predictions (SIFT, PolyPhen-2), then conservation, then amino-acid chemistry.
+
+![Logistic regression coefficients](figures/lr_coefficients.png)
+
+![SHAP summary](figures/shap_summary.png)
+
+In the SHAP beeswarm, the direction of every biological feature is correct:
+low allele frequency, low SIFT scores, high PolyPhen scores and high
+conservation all push predictions towards pathogenic. The 23 smallest features
+together contribute a mean absolute SHAP of 1.40, comparable to `gnomad_af`
+alone (1.73), so the model is not reducible to a single feature.
+
+### Coefficient signs are not individually interpretable
+
+Two coefficients appear biologically backwards, and both are artefacts of
+correlated features rather than errors:
+
+- `af_missing` has a **negative** coefficient (−0.96) although absence from
+  gnomAD indicates rarity. When gnomAD has no record, `gnomad_af` is set to 0
+  and `log_af` becomes log10(1e-8) = −8, the most extreme value in the column.
+  With a coefficient of −3.32 this produces a very large push towards
+  pathogenic; the negative `af_missing` coefficient partially offsets it. The
+  two features encode the same fact, so the model distributes the effect
+  between them.
+- `polyphen_hdiv` (−0.24) and `polyphen_hvar` (+1.09) are two variants of the
+  same tool and are highly correlated. Their combined effect is positive and
+  correct; the individual split is arbitrary.
+
+This is why SHAP was computed in addition to coefficients: it distributes
+attribution across correlated features instead of assigning an arbitrary split.
+
+### Known redundancies
+
+`polyphen_hdiv_missing` and `polyphen_hvar_missing` are identical columns
+(coefficient −0.283737 for both), because PolyPhen-2 returns both scores or
+neither. One is redundant. It has no effect on the tree models and only splits
+the coefficient in logistic regression, so it was retained rather than
+re-running the full pipeline.
+
+`protein_pos` ranks tenth by SHAP importance (0.30) despite having no general
+biological meaning — amino-acid position 353 is not inherently more damaging
+than position 200. The beeswarm shows no consistent directional pattern for it,
+unlike the biological features. Gene-wise cross-validation prevents it from
+leaking gene identity into held-out genes, but it is the first feature that
+should be tested for removal.
+
+### Worked examples
+
+Individual predictions decomposed with SHAP. Note that `f(x)` in these plots is
+on the log-odds scale; the probability is 1 / (1 + e^-f(x)).
+
+| Variant | True label | Predicted |
+|---|---|---|
+| TP53 C135R | pathogenic | 1.000 |
+| BRCA1 F486L | benign | 0.000 |
+| CDH1 E353K | pathogenic | **0.172** |
+
+**TP53 C135R** — every feature agrees: absent from gnomAD, SIFT 0 (maximum
+damage), phyloP 9.3 across vertebrates, Grantham 179.5, PolyPhen 1.0, and a
+hydropathy change of −7, the largest possible swing. A cysteine at a position
+conserved across vertebrates, replaced by the most hydrophilic residue.
+
+**BRCA1 F486L** — the reverse. The position is not conserved
+(phastCons 0, phyloP −0.2, i.e. changing faster than neutral drift) and both
+SIFT and PolyPhen call it tolerated. One display caveat: the SHAP plot labels
+`gnomad_af` as `0` for this variant, but `gnomad_ac` is 70, meaning it was
+observed 70 times in gnomAD. The true frequency is roughly 5e-5, which the plot
+rounds to zero. The model treats this correctly as "observed in the
+population"; only the printed label is misleading. The same label appears for
+TP53 C135R, where the value is a true zero.
+
+**CDH1 E353K — the informative failure.**
+
+![SHAP for CDH1 E353K](figures/shap_worst_mistake.png)
+
+Allele frequency was the **only** feature pushing towards pathogenic (+1.14).
+Everything else pushed the other way: phastCons 0 (−1.31), phyloP mammalian
+1.844 (−0.72), PolyPhen 0.038 (−0.48), SIFT4G 0.32 (−0.43), SIFT 0.25 (−0.25).
+
+This is not specific to the model built here. SIFT and PolyPhen-2 both call this
+variant tolerated, so any conservation- and alignment-based method would fail on
+it. Some pathogenic missense variants act through mechanisms that
+cross-species conservation does not capture — effects on splicing, protein
+trafficking, or interaction surfaces that are not conserved. CDH1 was also the
+hardest gene overall (ROC-AUC 0.875 when held out) and is the most
+benign-skewed gene in the panel (76 benign, 15 pathogenic).
+
 ## Limitations
 
 - **The benchmark is easier than the clinical problem.** Restricting to
@@ -194,6 +291,11 @@ predictors' scores on this dataset should be read as an upper bound.
   would not be on genuine VUS.
 - **Class imbalance** (65.6% pathogenic) reflects submission bias to ClinVar,
   not the true proportion of harmful missense variants.
+- **`protein_pos` may be fitting noise.** It ranks tenth by SHAP importance
+  but shows no consistent directional pattern and has no general biological
+  interpretation.
+- **One redundant feature.** `polyphen_hdiv_missing` and `polyphen_hvar_missing`
+  are identical columns.
 - **22 genes only.** Generalisation to genes outside cancer predisposition is
   untested.
 - GERP++ could not be retrieved through the API and was dropped; conservation
@@ -224,6 +326,8 @@ counts.
 | `07_baseline.py` | Logistic regression, random vs gene-wise split |
 | `08_stress_test.py` | Feature ablation and rare-variant evaluation |
 | `09_filtering_funnel.py` | Filtering cascade counts |
+| `10_compare.py` | Model comparison against published predictors |
+| `11_interpret.py` | Coefficients, SHAP values and worked examples |
 
 ## References
 
