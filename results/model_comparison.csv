@@ -1,0 +1,12 @@
+predictor,trained_here,roc_auc,pr_auc
+clinpred,False,0.98,0.985
+metarnn,False,0.975,0.984
+Logistic regression,True,0.972,0.98
+Random forest,True,0.972,0.983
+XGBoost,True,0.968,0.98
+bayesdel,False,0.966,0.98
+alphamissense,False,0.962,0.979
+vest4,False,0.954,0.97
+Logistic regression (no frequency),True,0.93,0.955
+revel,False,0.927,0.957
+cadd_phred,False,0.926,0.945

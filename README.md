@@ -130,6 +130,45 @@ most class-imbalanced towards benign.
 summaries of the same cross-validation; the latter is reported as the headline
 figure because it carries a fold-to-fold standard deviation.*
 
+### Comparison with published predictors
+
+All predictors evaluated on the 2,447 variants (97.1%) where every tool
+returns a score. Models trained here use gene-wise cross-validated
+out-of-fold predictions.
+
+| Predictor | Trained here | Uses allele frequency | ROC-AUC | PR-AUC |
+|---|---|---|---|---|
+| ClinPred | | yes | 0.980 | 0.985 |
+| MetaRNN | | yes | 0.975 | 0.984 |
+| **Logistic regression** | yes | yes | **0.972** | 0.980 |
+| **Random forest** | yes | yes | **0.972** | 0.983 |
+| **XGBoost** | yes | yes | 0.968 | 0.980 |
+| BayesDel (add_af) | | yes | 0.966 | 0.980 |
+| AlphaMissense | | no | 0.962 | 0.979 |
+| VEST4 | | no | 0.954 | 0.970 |
+| **Logistic regression (no frequency)** | yes | no | **0.930** | 0.955 |
+| REVEL | | no | 0.927 | 0.957 |
+| CADD | | no | 0.926 | 0.945 |
+
+![ROC comparison](figures/roc_comparison.png)
+
+The ranking separates almost exactly along one axis: **every predictor that
+takes population allele frequency as an input scores 0.966 or above, and
+every predictor that does not scores 0.962 or below.** BayesDel is published
+in two variants, with and without allele frequency, which indicates the
+authors regarded this distinction as material.
+
+This reframes the apparent result. The models trained here do not outperform
+REVEL or CADD because they are better models; they have access to an input
+those tools do not use, on a dataset where that input is unusually
+discriminating. Removing the five frequency features places this project's
+logistic regression at 0.930 — indistinguishable from REVEL (0.927) and CADD
+(0.926), both of which are frequency-free and were trained on far more data.
+
+Ensemble models gave no advantage over logistic regression (0.972 for random
+forest, 0.968 for XGBoost), which suggests the signal in these features is
+close to linear at this dataset size.
+
 ## Limitations
 
 - **The benchmark is easier than the clinical problem.** Restricting to
@@ -139,6 +178,9 @@ figure because it carries a fold-to-fold standard deviation.*
 - **86% of the dataset already qualifies as rare**, so the rare-variant
   subset is not a sharply distinct population. The frequency-only degradation
   is the more convincing evidence of frequency acting as a shortcut.
+- **The benchmark comparison is confounded by allele frequency.** Because the benign class is enriched for common variants, any
+  predictor using frequency is advantaged on this dataset in a way it
+  would not be on genuine VUS.
 - **Class imbalance** (65.6% pathogenic) reflects submission bias to ClinVar,
   not the true proportion of harmful missense variants.
 - **22 genes only.** Generalisation to genes outside cancer predisposition is
